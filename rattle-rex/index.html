@@ -87,7 +87,6 @@ body {
   background: rgba(5, 6, 10, 0.88); border: 2px solid var(--panel-line); border-radius: 12px;
   padding: 10px 16px; font-size: 17px; line-height: 1.35; text-align: center; text-wrap: balance;
 }
-body.touch #caption { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); font-size: 14px; padding: 6px 12px; }
 .tip {
   display: flex; align-items: center; gap: 10px; margin-top: 6px; max-width: min(560px, 62vw);
   background: rgba(9, 11, 17, 0.92); border: 2px solid var(--glow); border-radius: 12px; padding: 8px 14px;
@@ -111,7 +110,7 @@ body.touch #caption { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); fo
 .mode.hard b { color: var(--danger); }
 .mode:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
 .mode:focus-visible { outline: 3px solid var(--moon); outline-offset: 3px; }
-.tbtn.ready { border-color: var(--glow); background: rgba(255, 210, 63, 0.3); box-shadow: 0 0 18px rgba(255, 210, 63, 0.6); }
+#touch .tbtn.ready { border-color: var(--glow); background: rgba(255, 210, 63, 0.3); box-shadow: 0 0 18px rgba(255, 210, 63, 0.6); }
 @media (max-width: 560px) { .modes { grid-template-columns: 1fr; } .tip { max-width: calc(100vw - 32px); } }
 @media (prefers-reduced-motion: reduce) { .tip { animation: none; } .mode:active { transform: none; } }
 #capWho { font-family: var(--font-hud); font-size: 13px; letter-spacing: 0.06em; margin-right: 8px; }
@@ -157,18 +156,57 @@ body.touch #caption { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); fo
 @media (max-width: 560px) { .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-height: 520px) { .placard { padding: 16px 18px; gap: 10px; } .logo { font-size: 56px; } .keys { display: none; } }
 
-/* touch controls */
-#touch { position: fixed; inset: auto 0 0 0; pointer-events: none; display: flex; justify-content: space-between; align-items: flex-end;
-  padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-.tpad { display: flex; gap: 10px; pointer-events: auto; align-items: flex-end; }
-.tbtn {
-  width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(239, 230, 207, 0.35); background: rgba(9, 11, 17, 0.55);
-  color: var(--bone); font-family: var(--font-hud); font-size: 11px; display: grid; place-items: center; touch-action: none; padding: 0;
+/* touch controls: a floating move pad under the left thumb, an arc of action buttons under the right thumb */
+#touch { position: fixed; left: 0; right: 0; bottom: 0; top: var(--deck-top, 0px); pointer-events: none; }
+#pad { position: absolute; left: 0; top: 0; bottom: 0; width: 48%; pointer-events: auto; touch-action: none; }
+.pad-ring {
+  position: absolute; left: calc(max(16px, env(safe-area-inset-left, 0px)) + 66px); top: calc(100% - 92px - env(safe-area-inset-bottom, 0px));
+  width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%; pointer-events: none;
+  border: 2px solid rgba(239, 230, 207, 0.3); background: rgba(9, 11, 17, 0.4);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 10px; box-sizing: border-box; color: rgba(239, 230, 207, 0.55);
 }
-.tbtn.big { width: 76px; height: 76px; }
+.pad-ring.active { border-color: rgba(255, 210, 63, 0.7); background: rgba(9, 11, 17, 0.55); }
+.pad-ring svg { width: 18px; height: 18px; }
+.pad-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(239, 230, 207, 0.5); }
+.pad-ring.active .pad-knob { background: var(--glow); }
+#actions { position: absolute; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: 214px; height: 190px; pointer-events: none; }
+.tbtn {
+  position: absolute; pointer-events: auto; border-radius: 50%; border: 2px solid rgba(239, 230, 207, 0.35); background: rgba(9, 11, 17, 0.55);
+  color: var(--bone); font-family: var(--font-hud); font-size: 12px; display: grid; place-items: center; touch-action: none; padding: 0;
+}
+.tbtn[data-k="jump"] { right: 0; bottom: 0; width: 94px; height: 94px; font-size: 14px; }
+.tbtn[data-k="chomp"] { right: 106px; bottom: 16px; width: 80px; height: 80px; }
+.tbtn[data-k="roar"] { right: 16px; bottom: 108px; width: 62px; height: 62px; font-size: 10px; }
 .tbtn.on { background: rgba(255, 210, 63, 0.35); }
-.tbtn svg { width: 26px; height: 26px; }
-#rotate { position: fixed; top: calc(70px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); background: var(--panel); border: 2px solid var(--panel-line); border-radius: 999px; padding: 6px 14px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+body.touch:not(.portrait) #hud { grid-template-columns: auto 1fr auto; }
+body.touch:not(.portrait) .hud-center { justify-self: center; }
+body.touch:not(.portrait) #caption { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: min(44vw, 420px); font-size: 13px; padding: 6px 10px; }
+
+/* portrait: game on top, a status strip under it, then the controls deck */
+body.portrait #hud {
+  top: var(--game-bottom, 0px); bottom: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 8px max(12px, env(safe-area-inset-right, 0px)) 6px max(12px, env(safe-area-inset-left, 0px));
+  border-top: 2px solid var(--panel-line); background: rgba(7, 9, 14, 0.92);
+}
+body.touch .hud-left { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; }
+body.touch .hud-card { padding: 4px 8px; gap: 6px; border-radius: 8px; }
+body.touch .num { font-size: 16px; }
+body.touch .lbl { font-size: 9px; }
+body.touch .carton { width: 22px; height: 32px; }
+body.touch #ribs svg { width: 12px; height: 18px; }
+body.portrait .hud-center { flex-direction: row; gap: 8px; }
+body.touch #clock { font-size: 11px; padding: 3px 10px; }
+body.portrait #area { display: none; }
+body.portrait .hud-right { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+body.portrait #bossbar { order: -1; width: min(220px, 52vw); padding: 4px 8px; }
+body.portrait #bossbar .name { font-size: 16px; }
+body.portrait .icon-btn { width: 40px; height: 40px; }
+body.portrait .tip { position: fixed; top: calc(var(--game-top, 0px) + 8px); left: 12px; right: 12px; max-width: none; margin: 0; font-size: 14px; }
+body.portrait #caption { top: calc(var(--deck-top, 0px) + 12px); bottom: auto; font-size: 14px; padding: 6px 12px; max-width: calc(100vw - 24px); }
+body.portrait #touch { border-top: 1px solid var(--panel-line); }
+body.portrait #pad { width: 52%; }
+body.portrait .pad-ring { left: 50%; top: 58%; width: 132px; height: 132px; margin: -66px 0 0 -66px; }
+body.portrait #actions { bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
 </style>
 </head>
@@ -229,17 +267,19 @@ body.touch #caption { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); fo
 </div>
 
 <div id="caption" hidden><b id="capWho"></b><span id="capText"></span></div>
-<div id="rotate" hidden>Turn your phone sideways for the whole museum</div>
 
 <div id="touch" hidden>
-  <div class="tpad">
-    <button class="tbtn big" type="button" data-k="left" aria-label="Walk left"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5 7 12l8 7z"/></svg></button>
-    <button class="tbtn big" type="button" data-k="right" aria-label="Walk right"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m9 5 8 7-8 7z"/></svg></button>
+  <div id="pad" aria-label="Move pad: slide left or right to walk, down to drop off a ledge">
+    <div id="padRing" class="pad-ring" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 5 7 12l8 7z"/></svg>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="m9 5 8 7-8 7z"/></svg>
+      <span id="padKnob" class="pad-knob"></span>
+    </div>
   </div>
-  <div class="tpad">
+  <div id="actions">
     <button class="tbtn" type="button" data-k="roar" aria-label="Rattle roar">RATTLE</button>
-    <button class="tbtn big" type="button" data-k="chomp" aria-label="Chomp">CHOMP</button>
-    <button class="tbtn big" type="button" data-k="jump" aria-label="Jump">JUMP</button>
+    <button class="tbtn" type="button" data-k="chomp" aria-label="Chomp">CHOMP</button>
+    <button class="tbtn" type="button" data-k="jump" aria-label="Jump">JUMP</button>
   </div>
 </div>
 
@@ -304,8 +344,21 @@ body.touch #caption { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); fo
       <div class="stat"><b id="winCrit">0</b><span>Critters crunched</span></div>
       <div class="stat"><b id="winGary">0</b><span>Garys disassembled</span></div>
     </div>
-    <div class="btn-row"><button id="btnAgain" class="btn" type="button">Play again</button><button id="btnOther" class="btn ghost" type="button">Try Hard</button></div>
-    <p class="small">Trial build. Night 2 needs a design pass first.</p>
+    <div class="btn-row"><button id="btnNext" class="btn" type="button">Continue to Night 2</button><button id="btnAgain" class="btn ghost" type="button">Replay Night 1</button><button id="btnOther" class="btn ghost" type="button">Try Hard</button></div>
+  </div>
+</div>
+
+<div id="scrNext" class="screen" hidden>
+  <div class="placard">
+    <p class="kicker">NIGHT 2 · 03:00 AM</p>
+    <h2 class="h2 gold">The Egyptian Wing</h2>
+    <p class="joke">Mummies are skeletons too. They are just gift-wrapped.</p>
+    <div class="stats">
+      <div class="stat"><b>Tail Whip</b><span>New move: unwrap mummies, then chomp</span></div>
+      <div class="stat"><b>Ramses</b><span>Boss: the Reupholstered</span></div>
+    </div>
+    <p class="hint">Night 2 is the next level in development. It is not playable in this build yet. Your Night 1 calcium is saved as your best score.</p>
+    <div class="btn-row"><button id="btnNextReplay" class="btn" type="button">Replay Night 1</button><button id="btnNextMenu" class="btn ghost" type="button">Main menu</button></div>
   </div>
 </div>
 
@@ -355,13 +408,39 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = window.innerWidth, h = window.innerHeight;
   cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr);
-  VW = Math.round(clamp((w / h) * VIEW_H, 960, 1600));
-  scale = Math.min(w / VW, h / VIEW_H) * dpr;
-  offX = (cvs.width - VW * scale) / 2; offY = (cvs.height - VIEW_H * scale) / 2;
+  const portrait = h > w;
+  document.body.classList.toggle('portrait', portrait);
+  if (portrait) {
+    // Handheld layout: the game fills the top, the status strip and controls sit below it.
+    VW = 680;
+    scale = Math.min(w / VW, (h * 0.56) / VIEW_H) * dpr;
+    offX = (cvs.width - VW * scale) / 2; offY = safeTop() * dpr;
+  } else {
+    VW = Math.round(clamp((w / h) * VIEW_H, 960, 1600));
+    scale = Math.min(w / VW, h / VIEW_H) * dpr;
+    offX = (cvs.width - VW * scale) / 2; offY = (cvs.height - VIEW_H * scale) / 2;
+  }
+  const gameBottom = (offY + VIEW_H * scale) / dpr, rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--game-top', `${offY / dpr}px`);
+  rootStyle.setProperty('--game-bottom', `${gameBottom}px`);
   lightCv.width = Math.ceil(VW / 2); lightCv.height = VIEW_H / 2;
   buildVignette(); buildSky();
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  document.getElementById('rotate').hidden = !(coarse && h > w && G.state === 'play');
+  placeDeck();
+}
+function safeTop() {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top, 0px);visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
+  const v = probe.getBoundingClientRect().height;
+  probe.remove();
+  return v;
+}
+// In portrait the controls deck starts under the status strip, whose height changes with combos and the boss bar.
+function placeDeck() {
+  const portrait = document.body.classList.contains('portrait');
+  const hudEl = document.getElementById('hud');
+  const top = portrait ? hudEl.getBoundingClientRect().bottom : 0;
+  document.documentElement.style.setProperty('--deck-top', `${portrait && !hudEl.hidden ? top : 0}px`);
 }
 
 // ============================================================ bone drawing kit
@@ -1249,11 +1328,11 @@ function startRage() {
 // ============================================================ player
 const keys = new Set();
 const inp = { left: false, right: false, down: false, jump: false, jumpP: false, jumpR: false, chompP: false, roarP: false };
-const touchHeld = { left: false, right: false, jump: false };
+const touchHeld = { left: false, right: false, down: false, jump: false };
 function readInput() {
   inp.left = keys.has('ArrowLeft') || keys.has('KeyA') || touchHeld.left;
   inp.right = keys.has('ArrowRight') || keys.has('KeyD') || touchHeld.right;
-  inp.down = keys.has('ArrowDown') || keys.has('KeyS');
+  inp.down = keys.has('ArrowDown') || keys.has('KeyS') || touchHeld.down;
   const j = keys.has('Space') || keys.has('ArrowUp') || keys.has('KeyW') || touchHeld.jump;
   if (j && !inp.jump) inp.jumpP = true;
   if (!j && inp.jump) inp.jumpR = true;
@@ -1320,6 +1399,7 @@ function findTarget() {
   for (const d of G.drones) if (d.state !== 'dead' && rectsOverlap(box, { x: d.x - 60, y: d.y - 70, w: 120, h: 140 })) consider({ kind: 'drone', x: d.x, y: d.y, r: 80, good: d.state === 'stun' || G.rageT > 0 });
   const B = G.boss;
   if (B && B.state === 'stuck') { const s = whaleSkullBox(B); if (rectsOverlap(box, s)) best = { kind: 'boss', x: s.x + s.w / 2, y: s.y + s.h / 2, r: 120, good: true }; }
+  for (const pk of G.pickups) if (pk.kind === 'gold' && rectsOverlap(box, goldBox(pk))) best = { kind: 'gold', x: pk.x, y: pk.y, r: 70, good: true };
   return best;
 }
 
@@ -1344,6 +1424,7 @@ function doChomp() {
     const s = whaleSkullBox(B);
     if (rectsOverlap(box, s)) { hitBoss(raging ? 2 : 1); hit = true; }
   }
+  for (const pk of G.pickups) if (pk.kind === 'gold' && rectsOverlap(box, goldBox(pk))) { collectPickup(pk); hit = true; }
   if (hit) { A.crunch(); G.shake = Math.max(G.shake, 6); burstParts(box.x + box.w / 2, box.y + box.h * 0.6, 10, BONE, 320); P.misses = 0; }
   else {
     A.clack(); P.misses = (P.misses || 0) + 1;
@@ -1715,6 +1796,8 @@ function updateBoss(dt) {
         G.pickups.push({ kind: 'gold', x: (ARENA.x0 + ARENA.x1) / 2, y: 120, vx: 0, vy: 0, val: 500, t: 0, life: 1e9, rot: 0 });
         A.slam(); A.win(); G.shake = 20;
         popup((ARENA.x0 + ARENA.x1) / 2, 200, 'MOBY-DEAD COLLAPSED', BONE, 34, 'display');
+        setTimeout(() => say('REX', 'The Golden Femur! Grab it and this night is done.', REX_C, 4), 1600);
+        tip('femur', 'Walk into the floating Golden Femur, or chomp it, to finish the night.', isTouch() ? 'CHOMP' : 'J', true, 6);
         document.getElementById('bossbar').hidden = true;
       }
       break;
@@ -1757,30 +1840,37 @@ function updateTeeth(dt) {
 }
 
 // ============================================================ pickups, particles
+function collectPickup(pk) {
+  if (pk.life <= 0) return;
+  pk.life = 0;
+  gainCalcium(pk.val);
+  G.pickN = (G.pickN || 0) + 1; G.pickT = 0.5;
+  A.pickup(G.pickN);
+  if (pk.kind === 'gold') { popup(pk.x, pk.y - 40, '+500 mg  GOLDEN FEMUR', EYE, 30, 'display'); A.win(); G.winT = 2.2; tipEl.hidden = true; }
+  if (pk.kind === 'jar') { popup(pk.x, pk.y - 40, '+50 mg  CALCIUM SUPPLEMENT', '#ffffff', 20); say('REX', 'Doctor recommended. The doctor was eaten in 1987.', REX_C); }
+}
+const goldBox = (pk) => ({ x: pk.x - 60, y: pk.y - 50, w: 120, h: 100 });
 function updatePickups(dt) {
   for (const pk of G.pickups) {
     pk.t += dt; pk.life -= dt;
-    if (pk.still) { pk.y += Math.sin(G.t * 3) * 0.3; }
+    if (pk.kind === 'gold') {
+      // Floats at chest height so it reads as the prize, not floor clutter.
+      pk.y = lerp(pk.y, FLOOR - 110 + Math.sin(G.t * 3) * 8, Math.min(1, dt * 3));
+      pk.x += pk.vx * dt; pk.vx *= Math.pow(0.05, dt); pk.vy = 0;
+    } else if (pk.still) { pk.y += Math.sin(G.t * 3) * 0.3; }
     else {
       pk.vy += GRAV * 0.75 * dt;
       pk.x += pk.vx * dt; pk.y += pk.vy * dt; pk.rot = (pk.rot || 0) + (pk.spin || 0) * dt;
       const g = groundUnder(pk.x, pk.y - 12);
       if (pk.y > g - 8) { pk.y = g - 8; pk.vy *= -0.38; pk.vx *= 0.75; pk.spin = (pk.spin || 0) * 0.6; if (Math.abs(pk.vy) < 60) pk.vy = 0; }
-      if (pk.kind === 'gold') { pk.vx = 0; }
     }
     const cx = P.x, cy = P.y - 80;
     const d = Math.hypot(pk.x - cx, pk.y - cy);
     if (pk.t > 0.35 && !P.dead) {
-      const R = pk.kind === 'gold' ? 140 : 250;
-      if (d < R && d > 1) { const k = (1 - d / R) * 2600 * dt; pk.vx += (cx - pk.x) / d * k; pk.vy += (cy - pk.y) / d * k; pk.still = false; }
-      if (d < 60) {
-        pk.life = 0;
-        gainCalcium(pk.val);
-        G.pickN = (G.pickN || 0) + 1; G.pickT = 0.5;
-        A.pickup(G.pickN);
-        if (pk.kind === 'gold') { popup(pk.x, pk.y - 40, '+500 mg  GOLDEN FEMUR', EYE, 30, 'display'); G.winT = 2.2; }
-        if (pk.kind === 'jar') { popup(pk.x, pk.y - 40, '+50 mg  CALCIUM SUPPLEMENT', '#ffffff', 20); say('REX', 'Doctor recommended. The doctor was eaten in 1987.', REX_C); }
-      }
+      const gold = pk.kind === 'gold';
+      const R = gold ? 260 : 250;
+      if (d < R && d > 1) { const k = (1 - d / R) * 2600 * dt; pk.vx += (cx - pk.x) / d * k; if (!gold) pk.vy += (cy - pk.y) / d * k; pk.still = false; }
+      if (d < (gold ? 110 : 60)) collectPickup(pk);
     }
   }
   G.pickT = (G.pickT || 0) - dt; if (G.pickT <= 0) G.pickN = 0;
@@ -2282,7 +2372,8 @@ function drawTarget(c) {
     c.fillStyle = col; c.strokeStyle = INK; c.lineWidth = 3;
     c.beginPath(); roundRect(c, t.x - w / 2, y - 14, w, 28, 8); c.fill(); c.stroke();
     c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, t.x, y + 1);
-    if (t.kind === 'boss') { c.font = '22px Creepster, Impact, fantasy'; c.lineWidth = 6; c.strokeText('CHOMP THE SKULL!', t.x, y - 34); c.fillStyle = EYE; c.fillText('CHOMP THE SKULL!', t.x, y - 34); }
+    const head = t.kind === 'boss' ? 'CHOMP THE SKULL!' : t.kind === 'gold' ? 'GRAB THE GOLDEN FEMUR!' : '';
+    if (head) { c.font = '22px Creepster, Impact, fantasy'; c.lineWidth = 6; c.strokeText(head, t.x, y - 34); c.fillStyle = EYE; c.fillText(head, t.x, y - 34); }
   }
   c.restore();
 }
@@ -2381,8 +2472,12 @@ function updateHud() {
 }
 
 // ============================================================ screens + flow
-const scr = { title: $('scrTitle'), pause: $('scrPause'), dead: $('scrDead'), win: $('scrWin') };
-function showOnly(name) { for (const k in scr) scr[k].hidden = k !== name; $('hud').hidden = !(name === null || name === 'pause'); }
+const scr = { title: $('scrTitle'), pause: $('scrPause'), dead: $('scrDead'), win: $('scrWin'), next: $('scrNext') };
+function showOnly(name) {
+  for (const k in scr) scr[k].hidden = k !== name;
+  $('hud').hidden = !(name === null || name === 'pause');
+  if (name !== null && name !== 'pause') { capEl.hidden = true; capT = 0; tipEl.hidden = true; }
+}
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 function startPlay(fromCheckpoint, mode) {
   if (mode) { D = DIFFS[mode]; try { localStorage.setItem('rattlerex.mode', mode); } catch (e) { /* storage blocked */ } }
@@ -2393,6 +2488,7 @@ function startPlay(fromCheckpoint, mode) {
   showOnly(null);
   $('touch').hidden = !isTouch();
   document.body.classList.toggle('touch', isTouch());
+  requestAnimationFrame(placeDeck);
   $('bossbar').hidden = true;
   capEl.hidden = true;
   resize();
@@ -2421,7 +2517,7 @@ function showWin() {
   $('winRank').textContent = c >= 1600 ? 'Unbreakable' : c >= 1100 ? 'Dense' : c >= 700 ? 'Sturdy' : 'Brittle';
   $('winKicker').textContent = `06:00 AM · ${D.name.toUpperCase()} · THE CLEANERS ARRIVE`;
   $('btnOther').textContent = D.key === 'hard' ? 'Back to Beginner' : 'Try Hard';
-  showOnly('win'); $('touch').hidden = true; $('btnAgain').focus();
+  showOnly('win'); $('touch').hidden = true; $('btnNext').focus();
 }
 function refreshBest() { if (G.best > 0) $('bestLine').textContent = `Your best night: ${fmt(G.best)} mg of calcium`; }
 
@@ -2435,6 +2531,9 @@ $('btnRestart1').addEventListener('click', () => startPlay(false));
 $('btnRestart2').addEventListener('click', () => startPlay(false));
 $('btnRetry').addEventListener('click', () => startPlay(true));
 $('btnAgain').addEventListener('click', () => startPlay(false));
+$('btnNext').addEventListener('click', () => { G.state = 'next'; showOnly('next'); $('btnNextReplay').focus(); });
+$('btnNextReplay').addEventListener('click', () => startPlay(false));
+$('btnNextMenu').addEventListener('click', toMenu);
 $('btnPause').addEventListener('click', () => pause(G.state === 'play'));
 function toggleMute() {
   A.setMuted(!A.muted);
@@ -2466,6 +2565,36 @@ for (const b of document.querySelectorAll('.tbtn')) {
   const off = (e) => { e.preventDefault(); b.classList.remove('on'); if (touchHeld[k] !== undefined) touchHeld[k] = false; };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
 }
+// Floating move pad: the ring appears under the thumb and follows it, so reversing direction is instant.
+const pad = $('pad'), padRing = $('padRing'), padKnob = $('padKnob');
+const PAD_DEAD = 12, PAD_REACH = 46;
+let padId = null, padOx = 0, padOy = 0;
+function padShow(dx, dy) {
+  touchHeld.left = dx < -PAD_DEAD; touchHeld.right = dx > PAD_DEAD; touchHeld.down = dy > 40;
+  const m = Math.hypot(dx, dy), k = m > PAD_REACH ? PAD_REACH / m : 1;
+  padKnob.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
+}
+function padPlace(x, y) { const r = pad.getBoundingClientRect(); padRing.style.left = `${x - r.left}px`; padRing.style.top = `${y - r.top}px`; }
+pad.addEventListener('pointerdown', (e) => {
+  if (padId !== null) return;
+  e.preventDefault(); padId = e.pointerId; pad.setPointerCapture?.(e.pointerId);
+  padOx = e.clientX; padOy = e.clientY; padPlace(padOx, padOy); padRing.classList.add('active'); padShow(0, 0);
+});
+pad.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== padId) return;
+  e.preventDefault();
+  let dx = e.clientX - padOx;
+  if (dx > PAD_REACH) { padOx = e.clientX - PAD_REACH; dx = PAD_REACH; } else if (dx < -PAD_REACH) { padOx = e.clientX + PAD_REACH; dx = -PAD_REACH; }
+  padPlace(padOx, padOy);
+  padShow(dx, e.clientY - padOy);
+});
+const padEnd = (e) => {
+  if (e.pointerId !== padId) return;
+  padId = null; touchHeld.left = touchHeld.right = touchHeld.down = false;
+  padRing.classList.remove('active'); padRing.style.left = padRing.style.top = ''; padKnob.style.transform = '';
+};
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, padEnd);
+if (window.ResizeObserver) new ResizeObserver(placeDeck).observe($('hud'));
 window.addEventListener('resize', resize);
 
 // ============================================================ loop

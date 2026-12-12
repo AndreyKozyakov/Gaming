@@ -17,14 +17,16 @@ A horror-comedy platformer. You play a museum T-Rex skeleton that comes alive af
 
 | Action | Keyboard | Touch |
 |---|---|---|
-| Walk | ← → or A D | Arrow buttons |
+| Walk | ← → or A D | Slide the move pad (left side) |
 | Jump | Space or W | JUMP |
 | Chomp | J or X | CHOMP |
 | Rattle roar (stuns staff, freezes critters) | K or Z | RATTLE |
-| Drop off a ledge | ↓ or S | |
+| Drop off a ledge | ↓ or S | Slide the move pad down |
 | Pause / mute | Esc / M | Top-right buttons |
 
-A yellow ring with a key badge marks anything a chomp will land on.
+A yellow ring with a key badge marks anything a chomp will land on. Beat Moby-Dead, then grab (or chomp) the Golden Femur to finish the night.
+
+On phones the game works in both orientations: in portrait it sits at the top like a handheld console with the controls below; in landscape the move pad and action buttons sit in the bottom corners.
 
 The plan for the next nights (Egyptian Wing, flooded Ocean Hall, X-ray Lab, Gift Shop finale) is in [`rattle-rex/LEVELS.md`](rattle-rex/LEVELS.md).
 
