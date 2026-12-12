@@ -254,7 +254,7 @@ body.touch #caption { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); fo
     </div>
     <div class="keys">
       <div class="key"><b>← → · A D</b><span>Walk</span></div>
-      <div class="key"><b>SPACE · W</b><span>Jump, hold for higher</span></div>
+      <div class="key"><b>SPACE · W</b><span>Jump</span></div>
       <div class="key"><b>J · X</b><span>Chomp</span></div>
       <div class="key"><b>K · Z</b><span>Rattle roar</span></div>
       <div class="key"><b>↓ · S</b><span>Drop off a ledge</span></div>
@@ -1077,7 +1077,7 @@ const PLAT = [
 for (const p of PLAT) { p.oneway = p.kind === 'ledge'; p.h = p.oneway ? 24 : FLOOR - p.y; }
 const SIGNS = [
   { x: 470, y: 330, lines: ['← →  or  A D', 'walk'] },
-  { x: 880, y: 330, lines: ['SPACE or W', 'jump · hold for higher'] },
+  { x: 880, y: 330, lines: ['SPACE or W', 'jump onto display cases'] },
   { x: 1240, y: 330, lines: ['J or X', 'CHOMP anything with a skeleton'] },
   { x: 1700, y: 330, lines: ['K or Z', 'RATTLE · scares critters, stuns staff'] },
   { x: 2620, y: 200, lines: ['↓ or S', 'drop off a ledge'] },
@@ -1160,6 +1160,8 @@ function moveBody(e, dt, ignoreOneway) {
     if (p.oneway) continue;
     const L = e.x - e.w / 2, R = e.x + e.w / 2, T = e.y - e.h, B = e.y;
     if (R > p.x && L < p.x + p.w && B > p.y + 1 && T < p.y + p.h) {
+      // Feet only just below the top edge: step up onto it instead of bouncing off the side.
+      if (B - p.y <= 28) { e.y = p.y; if (e.vy > 0) e.vy = 0; continue; }
       if (e.x < p.x + p.w / 2) e.x = p.x - e.w / 2; else e.x = p.x + p.w + e.w / 2;
       e.vx = 0; e.hitWall = true;
     }
@@ -1273,10 +1275,9 @@ function updatePlayer(dt) {
   P.coyote = P.onGround ? 0.1 : P.coyote - dt;
   if (inp.jumpP) P.jbuf = 0.13; else P.jbuf -= dt;
   if (P.jbuf > 0 && P.coyote > 0) {
-    P.vy = raging ? -1000 : -940; P.jbuf = 0; P.coyote = 0; A.jump();
+    P.vy = raging ? -1110 : -1045; P.jbuf = 0; P.coyote = 0; A.jump();
     burstParts(P.x, P.y, 6, '#3a4256', 160, 'dust');
   }
-  if (inp.jumpR && P.vy < -200) P.vy *= 0.5;
   if (inp.down && P.onGround) P.drop = 0.25;
   P.drop -= dt;
   P.wasGround = P.onGround;
@@ -2449,6 +2450,7 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) { keys.add(e.code); return; }
   keys.add(e.code);
   if (G.state === 'play') {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') inp.jumpP = true;
     if (e.code === 'KeyJ' || e.code === 'KeyX') inp.chompP = true;
     if (e.code === 'KeyK' || e.code === 'KeyZ') inp.roarP = true;
     if (e.code === 'Escape' || e.code === 'KeyP') pause(true);
@@ -2460,18 +2462,25 @@ window.addEventListener('keyup', (e) => keys.delete(e.code));
 window.addEventListener('blur', () => { keys.clear(); for (const k in touchHeld) touchHeld[k] = false; pause(true); });
 for (const b of document.querySelectorAll('.tbtn')) {
   const k = b.dataset.k;
-  const on = (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add('on'); if (k === 'chomp') inp.chompP = true; else if (k === 'roar') inp.roarP = true; else touchHeld[k] = true; };
+  const on = (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add('on'); if (k === 'chomp') inp.chompP = true; else if (k === 'roar') inp.roarP = true; else { touchHeld[k] = true; if (k === 'jump') inp.jumpP = true; } };
   const off = (e) => { e.preventDefault(); b.classList.remove('on'); if (touchHeld[k] !== undefined) touchHeld[k] = false; };
   b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
 }
 window.addEventListener('resize', resize);
 
 // ============================================================ loop
-let lastT = performance.now();
+// Physics runs in fixed 1/120 s steps so jumps and speeds are identical at any frame rate.
+const STEP = 1 / 120, MAX_STEPS = 12;
+let lastT = performance.now(), acc = 0;
 function frame(now) {
-  const dt = Math.min(0.033, (now - lastT) / 1000); lastT = now;
-  if (G.state === 'title') { titleAttract(dt); }
-  update(dt);
+  acc += Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  let steps = 0;
+  while (acc >= STEP && steps < MAX_STEPS) {
+    if (G.state === 'title') titleAttract(STEP);
+    update(STEP);
+    acc -= STEP; steps++;
+  }
+  if (steps === MAX_STEPS) acc = 0;
   draw();
   if (G.state === 'play' || G.state === 'pause') updateHud();
   requestAnimationFrame(frame);

@@ -18,13 +18,15 @@ A horror-comedy platformer. You play a museum T-Rex skeleton that comes alive af
 | Action | Keyboard | Touch |
 |---|---|---|
 | Walk | ← → or A D | Arrow buttons |
-| Jump (hold for higher) | Space or W | JUMP |
+| Jump | Space or W | JUMP |
 | Chomp | J or X | CHOMP |
 | Rattle roar (stuns staff, freezes critters) | K or Z | RATTLE |
 | Drop off a ledge | ↓ or S | |
 | Pause / mute | Esc / M | Top-right buttons |
 
 A yellow ring with a key badge marks anything a chomp will land on.
+
+The plan for the next nights (Egyptian Wing, flooded Ocean Hall, X-ray Lab, Gift Shop finale) is in [`rattle-rex/LEVELS.md`](rattle-rex/LEVELS.md).
 
 ## Run locally
 
